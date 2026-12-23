@@ -1,41 +1,46 @@
 # VueRangedatePicker
 
-[![npm](https://img.shields.io/npm/v/vue-rangedate-picker-winslow.svg)](https://www.npmjs.com/package/vue-rangedate-picker-xingliang)
-[![vue2](https://img.shields.io/badge/vue-2.x-brightgreen.svg)](https://vuejs.org/) 
+A date range picker for Vue 3.5+, with compact mode and preset ranges.
+This branch requires Vue 3. Build it locally before using the examples below.
+The previously published Vue 2 release uses a different installation API.
 
+## Development
 
-> Vue Date picker with range selection and also display a custom date range inside the Date picker.
+Use Node.js 24.15+ with Corepack and the Yarn version pinned in package.json.
 
-## Demo
-
-[https://bliblidotcom.github.io/vue-rangedate-picker/demo/](https://bliblidotcom.github.io/vue-rangedate-picker/demo/)
-
-## Installation
-
-```bash
-npm install --save vue-rangedate-picker-xingliang
+```sh
+corepack enable
+yarn install --immutable
+yarn test
+yarn audit
 ```
+
+`yarn test` builds the library and runs the DOM tests. Open `demo/index.html`
+after building. Run `yarn dev` to rebuild on changes and refresh the page
+to see updates. Run `yarn build` for production assets.
 
 ## Usage
 
-### Bundler (Webpack, Rollup)
+With the built package installed in a Vue 3 project, register the plugin
+before mounting the app. Import the stylesheet once.
 
 ```js
-import Vue from 'vue'
+import { createApp } from 'vue'
+import App from './App.vue'
 import VueRangedatePicker from 'vue-rangedate-picker-xingliang'
+import 'vue-rangedate-picker-xingliang/dist/vue-rangedate-picker.css'
 
-Vue.use(VueRangedatePicker)
+createApp(App).use(VueRangedatePicker).mount('#app')
 ```
 
 ### Browser
 
 ```html
-<!-- Include after Vue -->
-<!-- Local files -->
-<script src="vue-rangedate-picker-xingliang/dist/vue-rangedate-picker.min.js"></script>
-
-<!-- From CDN -->
-<script src="https://unpkg.com/vue-rangedate-picker-xingliang"></script>
+<link rel="stylesheet" href="./dist/vue-rangedate-picker.css">
+<div id="app"><vue-rangedate-picker></vue-rangedate-picker></div>
+<script src="./node_modules/vue/dist/vue.global.js"></script>
+<script src="./dist/vue-rangedate-picker.min.js"></script>
+<script>Vue.createApp({}).use(VueRangedatePicker).mount('#app')</script>
 ```
 
 ### Available Events
@@ -254,44 +259,6 @@ You can pass these below props to `<vue-rangedate-picker :props="props"></vue-ra
   *Type* : String
 
   *Default Value* : `'false'`
-
-## Development
-
-### Launch visual tests
-
-```bash
-npm run dev
-```
-
-### Launch Karma with coverage
-
-```bash
-npm run dev:coverage
-```
-
-### Build
-
-Bundle the js and css of to the `dist` folder:
-
-```bash
-npm run build
-```
-
-
-## Publishing
-
-The `prepublish` hook will ensure dist files are created before publishing. This
-way you don't need to commit them in your repository.
-
-```bash
-# Bump the version first
-# It'll also commit it and create a tag
-npm version
-# Push the bumped package and tags
-git push --follow-tags
-# Ship it 🚀
-npm publish
-```
 
 ## License
 
