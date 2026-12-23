@@ -1,7 +1,7 @@
-import plugin from '@/RangedatePicker.vue'
+import RangedatePicker from './RangedatePicker.vue'
 
-export default {
-  install: function (Vue, options) {
-    Vue.component(plugin.name, plugin)
-  }
+RangedatePicker.install = function (app) {
+  app.component(RangedatePicker.name, RangedatePicker)
 }
+
+export default RangedatePicker

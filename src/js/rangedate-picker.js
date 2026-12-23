@@ -1,4 +1,4 @@
-import fecha from 'fecha'
+import { format as formatDate } from 'fecha'
 
 const defaultConfig = {}
 const defaultI18n = 'EN'
@@ -121,6 +121,7 @@ const defaultPresets = function (i18n = defaultI18n) {
 
 export default {
   name: 'vue-rangedate-picker',
+  emits: ['selected'],
   props: {
     currentDateRange: {
       type: Object,
@@ -153,7 +154,7 @@ export default {
     },
     styles: {
       type: Object,
-      default: () => {}
+      default: () => ({})
     },
     initRange: {
       type: Object,
@@ -222,19 +223,19 @@ export default {
       return this.shortDays || availableShortDays[this.i18n]
     },
     s: function () {
-      return Object.assign({}, defaultStyle, this.style)
+      return Object.assign({}, defaultStyle, this.styles)
     },
     startMonthDay: function () {
       return new Date(this.activeYearStart, this.activeMonthStart, 1).getDay()
     },
     startNextMonthDay: function () {
-      return new Date(this.activeYearStart, this.startNextActiveMonth, 1).getDay()
+      return new Date(this.activeYearEnd, this.startNextActiveMonth, 1).getDay()
     },
     endMonthDate: function () {
       return new Date(this.activeYearEnd, this.startNextActiveMonth, 0).getDate()
     },
     endNextMonthDate: function () {
-      return new Date(this.activeYearEnd, this.activeMonthStart + 2, 0).getDate()
+      return new Date(this.activeYearEnd, this.startNextActiveMonth + 1, 0).getDate()
     },
     startNextActiveMonth: function () {
       return this.activeMonthStart >= 11 ? 0 : this.activeMonthStart + 1
@@ -274,7 +275,7 @@ export default {
         return null
       }
       const dateparse = new Date(Date.parse(date))
-      return fecha.format(new Date(dateparse.getFullYear(), dateparse.getMonth(), dateparse.getDate() - 1), format)
+      return formatDate(new Date(dateparse.getFullYear(), dateparse.getMonth(), dateparse.getDate() - 1), format)
     },
     getDayIndexInMonth: function (r, i, startMonthDay) {
       const date = (this.numOfDays * (r - 1)) + i
@@ -373,7 +374,7 @@ export default {
       // update start active month
       this.activeMonthStart = this.dateRange.start.getMonth()
       this.activeYearStart = this.dateRange.start.getFullYear()
-      this.activeYearEnd = this.dateRange.end.getFullYear()
+      this.activeYearEnd = this.activeYearStart + (this.activeMonthStart === 11 ? 1 : 0)
     },
     setDateValue: function () {
       this.$emit('selected', this.dateRange)

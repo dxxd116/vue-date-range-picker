@@ -2,14 +2,10 @@
 
 Contributions are **welcome** and will be fully **credited**.
 
-We accept contributions via Pull Requests on [Github](https://github.com/havban/vue-rangedate-picker).
+We accept contributions via Pull Requests on [Github](https://github.com/dxxd116/vue-date-range-picker).
 
 
 ## Pull Requests
-
-- **Keep the same style** - eslint will automatically be ran before committing
-
-- **Tip** to pass lint tests easier use the `npm run lint:fix` command
 
 - **Add tests!** - Your patch won't be accepted if it doesn't have tests.
 
@@ -26,11 +22,4 @@ We accept contributions via Pull Requests on [Github](https://github.com/havban/
 
 ## Running Tests
 
-Launch visual tests and watch the components at the same time
-
-``` bash
-$ npm run dev
-```
-
-
-**Happy coding**!
+Run `yarn install --immutable`, `yarn test` and `yarn audit`. See the README for the browser demo.

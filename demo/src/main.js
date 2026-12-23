@@ -1,7 +1,4 @@
-VueRangedatePicker.default.install(Vue)
-
-var app = new Vue({
-  el: '#app',
+Vue.createApp({
   data () {
     return {
       selectedDate: {
@@ -15,4 +12,4 @@ var app = new Vue({
       this.selectedDate = daterange
     }
   }
-})
+}).use(VueRangedatePicker).mount("#app")
