@@ -47,12 +47,15 @@ const defaultStyle = {
   dateDisabled: 'calendar_days--disabled'
 }
 
+// Compare dates as local calendar days so time-of-day does not affect highlighting.
+const calendarDay = date => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime()
+
 const defaultPresets = function (i18n = defaultI18n) {
   return {
     today: function () {
       const n = new Date()
-      const startToday = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1, 0, 0, 0)
-      const endToday = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1, 23, 59, 59)
+      const startToday = new Date(n.getFullYear(), n.getMonth(), n.getDate(), 0, 0, 0)
+      const endToday = new Date(n.getFullYear(), n.getMonth(), n.getDate(), 23, 59, 59)
       return {
         label: presetRangeLabel[i18n].today,
         active: false,
@@ -64,8 +67,8 @@ const defaultPresets = function (i18n = defaultI18n) {
     },
     thisMonth: function () {
       const n = new Date()
-      const startMonth = new Date(n.getFullYear(), n.getMonth(), 2)
-      const endMonth = new Date(n.getFullYear(), n.getMonth() + 1, 1)
+      const startMonth = new Date(n.getFullYear(), n.getMonth(), 1)
+      const endMonth = new Date(n.getFullYear(), n.getMonth() + 1, 0)
       return {
         label: presetRangeLabel[i18n].thisMonth,
         active: false,
@@ -77,8 +80,8 @@ const defaultPresets = function (i18n = defaultI18n) {
     },
     lastMonth: function () {
       const n = new Date()
-      const startMonth = new Date(n.getFullYear(), n.getMonth() - 1, 2)
-      const endMonth = new Date(n.getFullYear(), n.getMonth(), 1)
+      const startMonth = new Date(n.getFullYear(), n.getMonth() - 1, 1)
+      const endMonth = new Date(n.getFullYear(), n.getMonth(), 0)
       return {
         label: presetRangeLabel[i18n].lastMonth,
         active: false,
@@ -274,8 +277,7 @@ export default {
       if (!date) {
         return null
       }
-      const dateparse = new Date(Date.parse(date))
-      return formatDate(new Date(dateparse.getFullYear(), dateparse.getMonth(), dateparse.getDate() - 1), format)
+      return formatDate(new Date(date), format)
     },
     getDayIndexInMonth: function (r, i, startMonthDay) {
       const date = (this.numOfDays * (r - 1)) + i
@@ -295,7 +297,7 @@ export default {
         newData['end'] = null
       }
       const resultDate = new Date(activeYear, activeMonth, result)
-      if (!this.isFirstChoice && resultDate < this.dateRange.start) {
+      if (!this.isFirstChoice && calendarDay(resultDate) < calendarDay(this.dateRange.start)) {
         this.isFirstChoice = false
         return { start: resultDate }
       }
@@ -306,7 +308,7 @@ export default {
       return newData
     },
     selectFirstItem (r, i) {
-      const result = this.getDayIndexInMonth(r, i, this.startMonthDay) + 1
+      const result = this.getDayIndexInMonth(r, i, this.startMonthDay)
       this.dateRange = Object.assign({}, this.dateRange, this.getNewDateRange(result, this.activeMonthStart,
       this.activeYearStart))
       if (this.dateRange.start && this.dateRange.end) {
@@ -317,7 +319,7 @@ export default {
       }
     },
     selectSecondItem (r, i) {
-      const result = this.getDayIndexInMonth(r, i, this.startNextMonthDay) + 1
+      const result = this.getDayIndexInMonth(r, i, this.startNextMonthDay)
       this.dateRange = Object.assign({}, this.dateRange, this.getNewDateRange(result, this.startNextActiveMonth,
       this.activeYearEnd))
       if (this.dateRange.start && this.dateRange.end) {
@@ -325,9 +327,9 @@ export default {
       }
     },
     isDateSelected (r, i, key, startMonthDay, endMonthDate) {
-      const result = this.getDayIndexInMonth(r, i, startMonthDay) + 1
+      const result = this.getDayIndexInMonth(r, i, startMonthDay)
       // console.log('Arguments in isDateSeleted: \n' + JSON.stringify(arguments))
-      if (result < 2 || result > endMonthDate + 1) return false
+      if (result < 1 || result > endMonthDate) return false
 
       let currDate = null
       if (key === 'first') {
@@ -335,12 +337,12 @@ export default {
       } else {
         currDate = new Date(this.activeYearEnd, this.startNextActiveMonth, result)
       }
-      return (this.dateRange.start && this.dateRange.start.getTime() === currDate.getTime()) ||
-        (this.dateRange.end && this.dateRange.end.getTime() === currDate.getTime())
+      return (this.dateRange.start && calendarDay(this.dateRange.start) === currDate.getTime()) ||
+        (this.dateRange.end && calendarDay(this.dateRange.end) === currDate.getTime())
     },
     isDateInRange (r, i, key, startMonthDay, endMonthDate) {
-      const result = this.getDayIndexInMonth(r, i, startMonthDay) + 1
-      if (result < 2 || result > endMonthDate + 1) return false
+      const result = this.getDayIndexInMonth(r, i, startMonthDay)
+      if (result < 1 || result > endMonthDate) return false
 
       let currDate = null
       if (key === 'first') {
@@ -348,8 +350,8 @@ export default {
       } else {
         currDate = new Date(this.activeYearEnd, this.startNextActiveMonth, result)
       }
-      return (this.dateRange.start && this.dateRange.start.getTime() < currDate.getTime()) &&
-        (this.dateRange.end && this.dateRange.end.getTime() > currDate.getTime())
+      return (this.dateRange.start && calendarDay(this.dateRange.start) < currDate.getTime()) &&
+        (this.dateRange.end && calendarDay(this.dateRange.end) > currDate.getTime())
     },
     isDateDisabled (r, i, startMonthDay, endMonthDate) {
       const result = this.getDayIndexInMonth(r, i, startMonthDay)
