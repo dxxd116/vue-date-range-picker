@@ -59,7 +59,7 @@ test('registers the plugin and renders a supplied range', async t => {
   const range = { start: new Date(2023, 11, 11), end: new Date(2023, 11, 21) }
   const { app, container } = mountPicker(t, { ...december, currentDateRange: range })
   assert.ok(app.component('vue-rangedate-picker'))
-  assert.equal(container.querySelector('.input-date').textContent.trim(), '10 Dec 2023 - 20 Dec 2023')
+  assert.equal(container.querySelector('.input-date').textContent.trim(), '11 Dec 2023 - 21 Dec 2023')
   assert.equal(container.querySelector('.calendar'), null)
   await click(container.querySelector('.input-date'))
   assert.ok(container.querySelector('.calendar'))
@@ -81,7 +81,7 @@ test('supports local component registration without installing the plugin', t =>
   assert.ok(container.querySelector('.input-date'))
 })
 
-test('selects and applies a range with the documented date offset', async t => {
+test('selects and applies the dates displayed in the calendar', async t => {
   const { container, events } = mountPicker(t, december)
   await click(container.querySelector('.input-date'))
   await click(day(container, '.calendar_month_left', 10))
@@ -91,10 +91,61 @@ test('selects and applies a range with the documented date offset', async t => {
   assert.ok(day(container, '.calendar_month_left', 12).classList.contains('calendar_days_selected'))
   await click(container.querySelector('.calendar-btn-apply'))
   assert.equal(events.length, 1)
-  assert.deepEqual(dateParts(events[0].start), [2023, 11, 11])
-  assert.deepEqual(dateParts(events[0].end), [2023, 11, 13])
+  assert.deepEqual(dateParts(events[0].start), [2023, 11, 10])
+  assert.deepEqual(dateParts(events[0].end), [2023, 11, 12])
   assert.equal(container.querySelector('.input-date').textContent.trim(), '10 Dec 2023 - 12 Dec 2023')
   assert.equal(container.querySelector('.calendar'), null)
+})
+
+test('selects and highlights a range crossing the year boundary', async t => {
+  const { container, events } = mountPicker(t, december)
+  await click(container.querySelector('.input-date'))
+  await click(day(container, '.calendar_month_left', 31))
+  await click(day(container, '.calendar_month_right', 2))
+  assert.ok(day(container, '.calendar_month_left', 31).classList.contains('calendar_days_selected'))
+  assert.ok(day(container, '.calendar_month_right', 1).classList.contains('calendar_days_in-range'))
+  assert.ok(day(container, '.calendar_month_right', 2).classList.contains('calendar_days_selected'))
+  await click(container.querySelector('.calendar-btn-apply'))
+  assert.deepEqual(dateParts(events[0].start), [2023, 11, 31])
+  assert.deepEqual(dateParts(events[0].end), [2024, 0, 2])
+  assert.equal(container.querySelector('.input-date').textContent.trim(), '31 Dec 2023 - 02 Jan 2024')
+})
+
+test('highlights supplied date ranges by local calendar day even when they include times', async t => {
+  const { container } = mountPicker(t, {
+    ...december,
+    currentDateRange: {
+      start: new Date(2023, 11, 30, 12, 30),
+      end: new Date(2024, 0, 2, 23, 59, 59)
+    }
+  })
+  await click(container.querySelector('.input-date'))
+  assert.ok(day(container, '.calendar_month_left', 30).classList.contains('calendar_days_selected'))
+  assert.ok(day(container, '.calendar_month_left', 31).classList.contains('calendar_days_in-range'))
+  assert.ok(day(container, '.calendar_month_right', 1).classList.contains('calendar_days_in-range'))
+  assert.ok(day(container, '.calendar_month_right', 2).classList.contains('calendar_days_selected'))
+})
+
+test('built-in presets display and emit the intended local dates', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now: new Date(2024, 0, 15, 12) })
+  const { container, events } = mountPicker(t, december)
+  const cases = [
+    ['Today', [2024, 0, 15], [2024, 0, 15], '15 Jan 2024 - 15 Jan 2024'],
+    ['This Month', [2024, 0, 1], [2024, 0, 31], '01 Jan 2024 - 31 Jan 2024'],
+    ['Last Month', [2023, 11, 1], [2023, 11, 31], '01 Dec 2023 - 31 Dec 2023']
+  ]
+  for (const [label, start, end, display] of cases) {
+    await click(container.querySelector('.input-date'))
+    const preset = Array.from(container.querySelectorAll('.calendar_preset-ranges'))
+      .find(item => item.textContent.trim() === label)
+    await click(preset)
+    assert.equal(container.querySelector('.input-date').textContent.trim(), display)
+    await click(container.querySelector('.calendar-btn-apply'))
+    const selected = events.at(-1)
+    assert.deepEqual(dateParts(selected.start), start)
+    assert.deepEqual(dateParts(selected.end), end)
+  }
+  assert.equal(events.length, cases.length)
 })
 
 test('aligns January weekdays across the year boundary and navigates both ways', async t => {
@@ -124,6 +175,7 @@ test('applies a custom preset and emits its dates', async t => {
   assert.equal(preset.textContent.trim(), 'Trip')
   await click(preset)
   assert.ok(preset.classList.contains('active-preset'))
+  assert.equal(container.querySelector('.input-date').textContent.trim(), '05 Dec 2023 - 15 Dec 2023')
   await click(container.querySelector('.calendar-btn-apply'))
   assert.equal(events.length, 1)
   assert.deepEqual(dateParts(events[0].start), [2023, 11, 5])
@@ -147,10 +199,10 @@ test('updates the displayed range when the parent changes the prop', async t => 
     ...december,
     currentDateRange: { start: new Date(2023, 11, 2), end: new Date(2023, 11, 3) }
   })
-  assert.equal(container.querySelector('.input-date').textContent.trim(), '01 Dec 2023 - 02 Dec 2023')
+  assert.equal(container.querySelector('.input-date').textContent.trim(), '02 Dec 2023 - 03 Dec 2023')
   state.props.currentDateRange = { start: new Date(2024, 0, 2), end: new Date(2024, 0, 4) }
   await nextTick()
-  assert.equal(container.querySelector('.input-date').textContent.trim(), '01 Jan 2024 - 03 Jan 2024')
+  assert.equal(container.querySelector('.input-date').textContent.trim(), '02 Jan 2024 - 04 Jan 2024')
 })
 
 test('renders localized labels, custom styles and right-to-left layout', async t => {
@@ -183,5 +235,7 @@ test('compact mode shows presets and switches to the calendar for date selection
   assert.ok(container.querySelector('.calendar_preset-ranges'))
   await click(container.querySelector('.calendar-btn-apply'))
   assert.equal(events.length, 1)
+  assert.deepEqual(dateParts(events[0].start), [2023, 11, 10])
+  assert.deepEqual(dateParts(events[0].end), [2023, 11, 12])
   assert.ok(container.querySelector('.calendar-mobile'))
 })

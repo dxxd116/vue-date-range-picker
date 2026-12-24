@@ -45,32 +45,27 @@ createApp(App).use(VueRangedatePicker).mount('#app')
 
 ### Available Events
 
-You can catch these below Events to `<vue-rangedate-picker @events="events"></vue-rangedate-picker>` template :
+Listen for `selected` with `<vue-rangedate-picker @selected="onDateSelected" />`.
+Applying June 1–30, 2018 emits the following inclusive range in local time.
+JavaScript numbers months from zero.
 
-+ **selected**
+```js
+const range = {
+  start: new Date(2018, 5, 1),
+  end: new Date(2018, 5, 30)
+}
+```
 
-  *Description* : function that will `$emit` when datepicker set value, this function will get parameter response :
-  ```javascript
-  {
-    start: new Date(2018, 05, 01)  //Date are actually 1 day after the displayed Date
-    end: new Date(2018, 05, 31)    //Date are actually 1 day after the displayed Date 
-  
-  }
-  ```
+When upgrading, remove any code that adds a day to incoming dates or subtracts
+a day from emitted dates. The picker uses the same local calendar days for
+display, selection and events.
 
 ### Available Props
 
-You can pass these below props to `<vue-rangedate-picker :props="props"></vue-rangedate-picker>` template :
-+ **currentDateRange** 
++ **currentDateRange**
 
-  The current date range you want to display in the range picker. 
-
-  Please be aware that you need to add 1 day more to the desired date range
-
-  in order to properly dispaly the date range 
-  
-  Because the dispalyed date range is actually deducted by 1 internally.
-  
+  Supply an object with `start` and `end` dates as shown above. The same
+  convention applies to `initRange` and custom presets.
 
 + **configs**
 
@@ -180,12 +175,9 @@ You can pass these below props to `<vue-rangedate-picker :props="props"></vue-ra
   ```
   // initial 7 day range
   const n = new Date();
-  const start = new Date(n.getFullYear(), n.getMonth(), n.getDate() - 5);
-  const end = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1);
-  {
-    start: start,
-    end: end
-  }
+  const start = new Date(n.getFullYear(), n.getMonth(), n.getDate() - 6);
+  const end = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  const initialRange = { start, end }
   ```
 
 + **startActiveMonth**
@@ -215,10 +207,10 @@ You can pass these below props to `<vue-rangedate-picker :props="props"></vue-ra
   {
     today: function () {
       const n = new Date()
-      const startToday = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1, 0, 0)
-      const endToday = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1, 23, 59)
+      const startToday = new Date(n.getFullYear(), n.getMonth(), n.getDate(), 0, 0)
+      const endToday = new Date(n.getFullYear(), n.getMonth(), n.getDate(), 23, 59)
       return {
-        label: presetRangeLabel[i18n].today,
+        label: 'Today',
         active: false,
         dateRange: {
           start: startToday,
